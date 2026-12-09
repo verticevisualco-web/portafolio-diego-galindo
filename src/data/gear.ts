@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+
 export interface GearGroup {
   label: string;
   items: string[];
@@ -27,3 +29,22 @@ export const gear: GearGroup[] = [
     ],
   },
 ];
+
+const gearEn: GearGroup[] = [
+  { label: "Production", items: ["Event coverage", "High-end productions", "Own equipment"] },
+  { label: "Lighting", items: ["Cinema-grade lighting for production", "Portable kits for content creation"] },
+  { label: "Post-production", items: ["Editing", "Sound editing", "Motion graphics"] },
+  {
+    label: "Content & strategy",
+    items: [
+      "Content planning",
+      "Account traffic analysis",
+      "Global metrics and trend analysis",
+      "AI-assisted workflow: piece optimization, routine editing tasks and motion graphics",
+    ],
+  },
+];
+
+export function getGear(locale: Locale): GearGroup[] {
+  return locale === "en" ? gearEn : gear;
+}

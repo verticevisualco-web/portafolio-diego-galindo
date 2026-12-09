@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+
 export type Category = "deporte" | "hospitality" | "cine-bts" | "marca";
 export type AspectRatio = "16:9" | "9:16" | "4:5";
 
@@ -55,12 +57,14 @@ export interface Project {
   extraVideos?: ExtraVideo[];
 }
 
-export const categories: Record<Category, string> = {
-  deporte: "Deporte",
-  hospitality: "Hospitality",
-  "cine-bts": "Cine / BTS",
-  marca: "Marca",
+const categoryLabels: Record<Locale, Record<Category, string>> = {
+  es: { deporte: "Deporte", hospitality: "Hospitality", "cine-bts": "Cine / BTS", marca: "Marca" },
+  en: { deporte: "Sport", hospitality: "Hospitality", "cine-bts": "Film / BTS", marca: "Brand" },
 };
+
+export function getCategories(locale: Locale): Record<Category, string> {
+  return categoryLabels[locale];
+}
 
 export const categoryOrder: Category[] = ["deporte", "hospitality", "cine-bts", "marca"];
 
@@ -262,27 +266,175 @@ export const projects: Project[] = [
   },
 ];
 
-/* ---------- Consultas ---------- */
+/* ---------- Traducción al inglés ---------- */
 
-export function getShowreel(): Project | undefined {
-  return projects.find((p) => p.isShowreel);
+/** Campos de texto de un proyecto que cambian con el idioma (el español es la base). */
+interface ProjectTranslation {
+  client?: string;
+  location?: string;
+  role: string[];
+  summary: string;
+  narrative: Narrative;
+  format?: string;
+  /** Roles de los créditos, en el mismo orden que `credits`. */
+  creditRoles?: string[];
+  /** Textos alternativos de las fotos, en el mismo orden que `stills`. */
+  stillAlts?: string[];
+  /** Títulos de los videos adicionales, en el mismo orden que `extraVideos`. */
+  extraVideoTitles?: string[];
+}
+
+const projectsEn: Record<string, ProjectTranslation> = {
+  "showreel-2026": {
+    client: "Personal selection",
+    role: ["Direction", "Camera", "Editing & color"],
+    summary:
+      "Sport, hospitality, brand and film in a single piece. A journey through the rhythm, light and stories of the last three years.",
+    narrative: {
+      challenge: "Bring very different work together in one piece with its own identity.",
+      approach: "Cut to the sound and to matching movement between shots.",
+      deliverables: ["Showreel 16:9"],
+    },
+  },
+  "andes-epic-2025": {
+    role: ["Direction", "Content design", "Photo & video"],
+    summary:
+      "Full photo and video coverage of Andes Epic 2025, a mountain bike race. Direction and design of vertical content for social media, with the rain, the mud and the intensity of the race.",
+    narrative: {
+      challenge:
+        "Andes Epic bills itself as “the race of Colombia”. The brief was to turn a day of mountain biking, in the rain and through the mud, into vertical content for social media: short, clear pieces with the energy of the event.",
+      approach:
+        "Start-to-finish photo and video coverage, directing the shoot and designing each piece for 9:16. Attention to detail: mud on the bikes, the effort at the finish, the organization behind the line. An edit driven by the action, with an opening that hooks in the first seconds.",
+      deliverables: ["Full photo coverage of the event", "Full video coverage of the event", "Vertical 9:16 piece for social media"],
+    },
+    creditRoles: ["Direction, content design, photo & video", "Photography", "Photography", "Editing & assistance"],
+    stillAlts: [
+      "Andes Epic: a rider reaching the finish in the rain",
+      "Andes Epic: a rider smiling in the rain on the final straight",
+      "Andes Epic: a racer in an orange helmet beside his muddy bike",
+      "Andes Epic: a racer in the race jersey under the rain",
+      "Andes Epic: a rider coming down the wet street",
+      "Andes Epic: bikes and racers covered in mud",
+      "Andes Epic: muddy bikes on top of the official race vehicle",
+      "Andes Epic: smiling racers in the authorized vehicle",
+      "Andes Epic: organizers checking score sheets at the finish",
+      "Andes Epic: the “La carrera de Colombia” banner over the finish straight",
+    ],
+  },
+  "turrim-dei-hotel-boutique": {
+    role: ["Direction", "Camera", "Editing & color"],
+    summary:
+      "Vertical pieces for Turrim Dei, a boutique hotel in Barbosa, Santander. Its spaces, light and details, made to be watched on a phone.",
+    narrative: {
+      challenge:
+        "Turrim Dei is a 23-room boutique hotel with a bar and restaurant in Barbosa, Santander. The brief was to show that experience in short vertical pieces that invite people to book, without sounding like a brochure.",
+      approach:
+        "Shot natively in 9:16, with smooth moves and detail shots that follow the light through the rooms, the bar and the restaurant. Direction, camera, editing and color from start to finish.",
+      deliverables: ["Two vertical 9:16 pieces for social media"],
+    },
+    creditRoles: ["Direction, camera, editing & color"],
+    stillAlts: [
+      "Turrim Dei: double room in turquoise tones with natural light",
+      "Turrim Dei: hotel reception with the logo on the wall",
+      "Turrim Dei: room with a wood panel and curtains",
+    ],
+    extraVideoTitles: ["Turrim Dei · Piece 2"],
+  },
+  "paramo-de-santurban-2025": {
+    client: "Personal project",
+    role: ["Direction", "Camera", "Editing"],
+    summary:
+      "Teaser of a mountain trip with friends in the Páramo de Santurbán. The landscape, the trail and the friendship, told in a few seconds.",
+    narrative: {
+      challenge:
+        "Condense a friends' trip across the páramo into a short teaser that conveys the scale of the landscape and the mood of the group.",
+      approach:
+        "Camera close to the group, nothing staged, cut against wide shots of the páramo. The edit follows the rhythm of the trail and lets the landscape breathe.",
+      deliverables: ["Teaser 16:9"],
+    },
+    creditRoles: ["Direction, camera & editing"],
+    stillAlts: [
+      "Páramo de Santurbán: a lagoon between rocks and mist",
+      "Páramo de Santurbán: a traveler sitting on a rock in the mist",
+      "Páramo de Santurbán: a traveler standing on a large rock against the clouds",
+    ],
+  },
+  "nido-making-of-2025": {
+    client: "NIDO short film",
+    role: ["Making-of"],
+    summary: "Making-of for the short film NIDO. The crew's work behind the camera, captured during the shoot.",
+    narrative: {
+      challenge:
+        "Document the production of the short film NIDO without getting in the way of the shoot, and turn it into a piece with its own identity.",
+      approach:
+        "A discreet camera, always off the main camera's axis, attentive to the moments of preparation, conversation and waiting that never make it into the final film.",
+      deliverables: ["Making-of of the short film (16:9)"],
+    },
+    creditRoles: ["Making-of"],
+    stillAlts: [
+      "NIDO: a man and a boy look through a notebook together",
+      "NIDO: shooting in the classroom, with the sound recordist following the scene",
+      "NIDO: a man holds a wooden box by the stairs",
+    ],
+  },
+  "vertice-visual-promocional": {
+    role: ["Direction", "Camera", "Editing & color"],
+    summary:
+      "Promotional video for Vértice Visual, my production brand, plus other vertical content pieces for social media.",
+    narrative: {
+      challenge:
+        "Introduce Vértice Visual with a short piece that shows, in a few seconds, how the brand shoots and tells stories.",
+      approach:
+        "Shot natively in 9:16, with rhythm from the very first frame. Direction, camera, editing and color from start to finish, alongside content pieces with the same visual identity.",
+      deliverables: ["Promotional video 9:16", "Two vertical 9:16 content pieces for social media"],
+    },
+    creditRoles: ["Direction, camera, editing & color"],
+    extraVideoTitles: ["Vértice Visual · Content 1", "Vértice Visual · Content 2"],
+  },
+};
+
+function localize(p: Project, locale: Locale): Project {
+  const t = locale === "en" ? projectsEn[p.slug] : undefined;
+  if (!t) return p;
+  return {
+    ...p,
+    client: t.client ?? p.client,
+    location: t.location ?? p.location,
+    role: t.role,
+    summary: t.summary,
+    narrative: t.narrative,
+    format: t.format ?? p.format,
+    credits: p.credits?.map((c, i) => ({ ...c, role: t.creditRoles?.[i] ?? c.role })),
+    stills: p.stills.map((s, i) => ({ ...s, alt: t.stillAlts?.[i] ?? s.alt })),
+    extraVideos: p.extraVideos?.map((v, i) => ({ ...v, title: t.extraVideoTitles?.[i] ?? v.title })),
+  };
+}
+
+/* ---------- Consultas (por idioma; español por defecto) ---------- */
+
+export function getShowreel(locale: Locale = "es"): Project | undefined {
+  const p = projects.find((x) => x.isShowreel);
+  return p && localize(p, locale);
 }
 
 /** Proyectos de portafolio (excluye el showreel), del más reciente al más antiguo. */
-export function getPortfolioProjects(): Project[] {
-  return projects.filter((p) => !p.isShowreel).sort((a, b) => b.year - a.year);
+export function getPortfolioProjects(locale: Locale = "es"): Project[] {
+  return projects
+    .filter((p) => !p.isShowreel)
+    .sort((a, b) => b.year - a.year)
+    .map((p) => localize(p, locale));
 }
 
-export function getFeaturedProjects(): Project[] {
-  return getPortfolioProjects().filter((p) => p.featured);
+export function getFeaturedProjects(locale: Locale = "es"): Project[] {
+  return getPortfolioProjects(locale).filter((p) => p.featured);
 }
 
-export function getProjectBySlug(slug: string): Project | undefined {
-  return getPortfolioProjects().find((p) => p.slug === slug);
+export function getProjectBySlug(slug: string, locale: Locale = "es"): Project | undefined {
+  return getPortfolioProjects(locale).find((p) => p.slug === slug);
 }
 
-export function getNextProject(slug: string): Project | undefined {
-  const list = getPortfolioProjects();
+export function getNextProject(slug: string, locale: Locale = "es"): Project | undefined {
+  const list = getPortfolioProjects(locale);
   const index = list.findIndex((p) => p.slug === slug);
   if (index === -1 || list.length < 2) return undefined;
   return list[(index + 1) % list.length];

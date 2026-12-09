@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+
 export interface SocialLink {
   label: string;
   href: string;
@@ -72,3 +74,47 @@ export const profile: Profile = {
     { label: "Instagram", href: "https://www.instagram.com/diego.vertice/" },
   ],
 };
+
+/** Textos del perfil que cambian con el idioma. */
+type ProfileText = Pick<Profile, "title" | "location" | "manifesto" | "bio" | "approach" | "milestones"> & {
+  availability: string;
+  responseTime: string;
+};
+
+const en: ProfileText = {
+  title: "Filmmaker · Director & editor",
+  location: "Colombia · Available to travel",
+  manifesto: "I cover the detail. From the shoot to the strategy, every piece built to tell a story and to reach people.",
+  bio: [
+    "I'm a filmmaker. I own my gear, so I can cover events or mount a high-end production, with lighting that ranges from cinema-grade fixtures to portable kits for content creation.",
+    "I like to cover the detail: what happens between one action and the next. I edit the sound, cut the footage and plan the content so every piece has a clear purpose.",
+    "I also study account traffic and analyze global content metrics to spot trends before they surface.",
+    "In my workflow I rely on artificial intelligence to optimize pieces and speed up routine editing tasks and motion graphics work. That leaves more time for what matters: the story and the detail.",
+  ],
+  approach: [
+    "I cover the detail. What happens between one action and the next is usually where the story is.",
+    "I scale the gear to the project: from cinema-grade lighting to a portable content kit, without losing image quality.",
+    "I think beyond the shoot: I edit the sound, cut, plan the content and read the metrics so each piece reaches the right audience.",
+  ],
+  milestones: [
+    {
+      period: "2025 — present",
+      title: "Independent filmmaker · Vértice Visual",
+      detail: "Event coverage, hospitality, brand pieces and making-of.",
+    },
+    {
+      period: "2024",
+      title: "Professional internship · Sancho BBDO",
+      detail: "Research department, as video editor and researcher.",
+    },
+  ],
+  availability: "Booking projects from January 2027.",
+  responseTime: "I reply within 48 hours.",
+};
+
+/** Perfil en el idioma pedido (el español es la base). */
+export function getProfile(locale: Locale): Profile {
+  if (locale === "es") return profile;
+  const { availability, responseTime, ...text } = en;
+  return { ...profile, ...text, contact: { ...profile.contact, availability, responseTime } };
+}

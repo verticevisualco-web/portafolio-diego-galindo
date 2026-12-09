@@ -8,12 +8,14 @@ interface AboutSplitProps {
   eyebrow: string;
   /** Si se omite, no se muestra el botón (p. ej. en la propia página Sobre mí). */
   ctaLabel?: string;
+  /** Destino del botón (página Sobre mí del idioma actual). */
+  ctaHref?: string;
   /** h1 cuando la sección abre la página. */
   headingLevel?: "h1" | "h2";
 }
 
 /** Imagen a sangre que queda fija mientras el panel de texto se desliza por encima. */
-export function AboutSplit({ profile, eyebrow, ctaLabel, headingLevel: Heading = "h2" }: AboutSplitProps) {
+export function AboutSplit({ profile, eyebrow, ctaLabel, ctaHref, headingLevel: Heading = "h2" }: AboutSplitProps) {
   return (
     <section className="relative md:grid md:grid-cols-2">
       <div className="film-grain relative h-[70svh] overflow-hidden bg-elevated md:sticky md:top-0 md:h-[100svh]">
@@ -58,9 +60,9 @@ export function AboutSplit({ profile, eyebrow, ctaLabel, headingLevel: Heading =
               </a>
             ))}
           </Reveal>
-          {ctaLabel && (
+          {ctaLabel && ctaHref && (
             <Reveal delay={260} className="mt-12">
-              <Button href="/sobre-mi">{ctaLabel}</Button>
+              <Button href={ctaHref}>{ctaLabel}</Button>
             </Reveal>
           )}
         </div>

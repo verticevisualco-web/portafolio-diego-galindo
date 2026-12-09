@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { clients, metrics } from "@/data/clients";
 import { getFeaturedProjects, getShowreel } from "@/data/projects";
-import { profile } from "@/data/profile";
-import { site } from "@/data/site";
+import { getProfile } from "@/data/profile";
+import { getSite } from "@/data/site";
+import { alternates, href, type Locale } from "@/i18n/config";
+import type { Metadata } from "next";
 
 function SectionHeader({ eyebrow, title, action }: { eyebrow: string; title: string; action?: ReactNode }) {
   return (
@@ -26,11 +28,16 @@ function SectionHeader({ eyebrow, title, action }: { eyebrow: string; title: str
   );
 }
 
-export default function HomePage() {
-  const showreel = getShowreel();
+export function homeMetadata(locale: Locale): Metadata {
+  return { alternates: alternates(locale, { key: "home" }) };
+}
+
+export function HomeView({ locale }: { locale: Locale }) {
+  const showreel = getShowreel(locale);
   if (!showreel) notFound();
-  const featured = getFeaturedProjects();
-  const { labels } = site;
+  const featured = getFeaturedProjects(locale);
+  const { labels } = getSite(locale);
+  const profile = getProfile(locale);
 
   return (
     <>
@@ -53,18 +60,18 @@ export default function HomePage() {
           eyebrow={labels.featured}
           title={labels.featuredIntro}
           action={
-            <Button href="/proyectos" variant="text">
+            <Button href={href(locale, "projects")} variant="text">
               {labels.allProjects}
             </Button>
           }
         />
       </section>
       <section aria-label={labels.featured} className="-mt-4 md:-mt-8">
-        <ProjectWheel projects={featured} viewLabel={labels.viewProject} />
+        <ProjectWheel projects={featured} locale={locale} viewLabel={labels.viewProject} />
       </section>
 
       <div className="mt-28 border-y border-line md:mt-40">
-        <AboutSplit profile={profile} eyebrow={labels.about} ctaLabel={labels.about} />
+        <AboutSplit profile={profile} eyebrow={labels.about} ctaLabel={labels.about} ctaHref={href(locale, "about")} />
       </div>
 
 

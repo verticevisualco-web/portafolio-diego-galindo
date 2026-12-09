@@ -1,9 +1,8 @@
 import { ImageResponse } from "next/og";
-import { profile } from "@/data/profile";
+import { getProfile } from "@/data/profile";
+import type { Locale } from "@/i18n/config";
 
-export const alt = profile.name;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const ogSize = { width: 1200, height: 630 };
 
 /* Colores de src/styles/tokens.css (ImageResponse no lee CSS custom properties). */
 const BG = "#0C0C0E";
@@ -11,7 +10,9 @@ const FG = "#F4F1EA";
 const MUTED = "#9E9A93";
 const ACCENT = "#C6A972";
 
-export default function OpenGraphImage() {
+/** Imagen para compartir en redes, en el idioma pedido. */
+export function ogImage(locale: Locale) {
+  const profile = getProfile(locale);
   return new ImageResponse(
     (
       <div
@@ -37,6 +38,6 @@ export default function OpenGraphImage() {
         </div>
       </div>
     ),
-    size,
+    ogSize,
   );
 }

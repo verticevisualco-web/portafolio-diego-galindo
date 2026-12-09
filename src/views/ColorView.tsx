@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/PageHero";
 import { AutoHeightFrame } from "@/components/media/AutoHeightFrame";
 import { Button } from "@/components/ui/Button";
-import { site } from "@/data/site";
+import { getSite } from "@/data/site";
+import { alternates, type Locale } from "@/i18n/config";
 
-export const metadata: Metadata = {
-  title: site.labels.colorTitle,
-  description: site.labels.colorIntro,
-};
+export function colorMetadata(locale: Locale): Metadata {
+  const { labels } = getSite(locale);
+  return { title: labels.colorTitle, description: labels.colorIntro, alternates: alternates(locale, { key: "color" }) };
+}
 
-export default function ColorPage() {
-  const { labels } = site;
+export function ColorView({ locale }: { locale: Locale }) {
+  const { labels } = getSite(locale);
 
   return (
     <>

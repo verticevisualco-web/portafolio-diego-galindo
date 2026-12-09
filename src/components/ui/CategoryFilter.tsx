@@ -1,18 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { categories, categoryOrder, type Category, type Project } from "@/data/projects";
+import { categoryOrder, getCategories, type Category, type Project } from "@/data/projects";
+import type { Locale } from "@/i18n/config";
 import { ProjectCard } from "@/components/media/ProjectCard";
 
 interface CategoryFilterProps {
   projects: Project[];
+  locale: Locale;
   labels: { all: string; filter: string; empty: string; view: string };
 }
 
 type Filter = Category | "all";
 
 /** Filtro por categoría en píldoras + cuadrícula escalonada de resultados. */
-export function CategoryFilter({ projects, labels }: CategoryFilterProps) {
+export function CategoryFilter({ projects, locale, labels }: CategoryFilterProps) {
   const [active, setActive] = useState<Filter>("all");
 
   const counts = useMemo(() => {
@@ -24,7 +26,7 @@ export function CategoryFilter({ projects, labels }: CategoryFilterProps) {
   const visible = active === "all" ? projects : projects.filter((p) => p.category === active);
   const options: { value: Filter; label: string; count: number }[] = [
     { value: "all", label: labels.all, count: projects.length },
-    ...categoryOrder.map((c) => ({ value: c, label: categories[c], count: counts.get(c) ?? 0 })),
+    ...categoryOrder.map((c) => ({ value: c, label: getCategories(locale)[c], count: counts.get(c) ?? 0 })),
   ];
 
   return (
@@ -59,7 +61,7 @@ export function CategoryFilter({ projects, labels }: CategoryFilterProps) {
         <ul key={active} className="grid gap-x-8 gap-y-16 md:grid-cols-2 md:gap-y-24">
           {visible.map((p, i) => (
             <li key={p.slug} className={`reveal ${i % 2 === 1 ? "md:mt-32" : ""}`} style={{ animationDelay: `${i * 80}ms` }}>
-              <ProjectCard project={p} index={i} viewLabel={labels.view} />
+              <ProjectCard project={p} locale={locale} index={i} viewLabel={labels.view} />
             </li>
           ))}
         </ul>

@@ -5,13 +5,15 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { SocialLink } from "@/data/profile";
 import type { NavItem } from "@/data/site";
+import { localeFromPath, switchLocalePath } from "@/i18n/config";
 
 interface PillNavProps {
   brand: [string, string];
   items: readonly NavItem[];
   socials: SocialLink[];
   email: string;
-  labels: { home: string; menu: string; closeMenu: string; contact: string };
+  labels: { home: string; menu: string; closeMenu: string; contact: string; switchLanguage: string; switchLanguageAria: string };
+  homeHref: string;
   contactHref: string;
 }
 
@@ -19,8 +21,10 @@ interface PillNavProps {
  * Navegación flotante en dos píldoras: "Menú" (abre una capa a pantalla completa)
  * y "Contacto" con un círculo de acento. La marca queda discreta a la izquierda.
  */
-export function PillNav({ brand, items, socials, email, labels, contactHref }: PillNavProps) {
+export function PillNav({ brand, items, socials, email, labels, homeHref, contactHref }: PillNavProps) {
   const pathname = usePathname();
+  const otherLocale = localeFromPath(pathname) === "es" ? "en" : "es";
+  const switchHref = switchLocalePath(pathname, otherLocale);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -63,7 +67,7 @@ export function PillNav({ brand, items, socials, email, labels, contactHref }: P
       >
         <div className="container-editorial flex h-[var(--nav-height)] items-center justify-between">
           <Link
-            href="/"
+            href={homeHref}
             aria-label={labels.home}
             className={`pointer-events-auto font-serif text-[0.9375rem] italic leading-[1.05] tracking-tight sm:text-lg transition-colors duration-500 ease-cine hover:text-accent`}
           >
@@ -96,7 +100,16 @@ export function PillNav({ brand, items, socials, email, labels, contactHref }: P
             </Link>
           </div>
 
-          <span aria-hidden className="hidden w-10 md:block" />
+          {/* Selector de idioma: a la derecha en escritorio; en móvil vive dentro del menú */}
+          <Link
+            href={switchHref}
+            hrefLang={otherLocale}
+            lang={otherLocale}
+            aria-label={labels.switchLanguageAria}
+            className={`${pill} pointer-events-auto hidden bg-bg/70 text-xs uppercase tracking-[0.16em] text-muted hover:border-accent/50 hover:text-fg md:flex`}
+          >
+            {labels.switchLanguage}
+          </Link>
         </div>
       </header>
 
@@ -115,7 +128,7 @@ export function PillNav({ brand, items, socials, email, labels, contactHref }: P
           <nav>
             <ul className="border-t border-line">
               {items.map((item, i) => {
-                const current = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                const current = item.href === homeHref ? pathname === homeHref : pathname.startsWith(item.href);
                 return (
                   <li
                     key={item.href}
@@ -147,7 +160,18 @@ export function PillNav({ brand, items, socials, email, labels, contactHref }: P
             <a href={`mailto:${email}`} className="transition-colors duration-500 hover:text-accent">
               {email}
             </a>
-            <ul className="flex gap-6">
+            <ul className="flex items-center gap-6">
+              <li>
+                <Link
+                  href={switchHref}
+                  hrefLang={otherLocale}
+                  lang={otherLocale}
+                  aria-label={labels.switchLanguageAria}
+                  className="rounded-full border border-line px-3 py-1 text-xs uppercase tracking-[0.16em] text-fg transition-colors duration-500 hover:border-accent/50"
+                >
+                  {labels.switchLanguage}
+                </Link>
+              </li>
               {socials.map((s) => (
                 <li key={s.href}>
                   <a

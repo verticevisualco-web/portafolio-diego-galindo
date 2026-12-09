@@ -4,14 +4,18 @@ import { ClientsMarquee } from "@/components/sections/ClientsMarquee";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { clients, metrics } from "@/data/clients";
-import { gear } from "@/data/gear";
-import { profile } from "@/data/profile";
-import { site } from "@/data/site";
+import { getGear } from "@/data/gear";
+import { getProfile } from "@/data/profile";
+import { getSite } from "@/data/site";
+import { alternates, href, type Locale } from "@/i18n/config";
 
-export const metadata: Metadata = {
-  title: site.labels.about,
-  description: profile.bio[0],
-};
+export function aboutMetadata(locale: Locale): Metadata {
+  return {
+    title: getSite(locale).labels.about,
+    description: getProfile(locale).bio[0],
+    alternates: alternates(locale, { key: "about" }),
+  };
+}
 
 function SectionTitle({ n, label }: { n: string; label: string }) {
   return (
@@ -22,8 +26,10 @@ function SectionTitle({ n, label }: { n: string; label: string }) {
   );
 }
 
-export default function AboutPage() {
-  const { labels } = site;
+export function AboutView({ locale }: { locale: Locale }) {
+  const { labels } = getSite(locale);
+  const profile = getProfile(locale);
+  const gear = getGear(locale);
   // Numeración de secciones según las que se muestran.
   const hasPath = profile.milestones.length > 0;
   const n = (i: number) => String(i).padStart(2, "0");
@@ -106,7 +112,7 @@ export default function AboutPage() {
       </section>
 
       <Reveal className="container-editorial mt-20 flex justify-center md:mt-28">
-        <Button href="/contacto">{labels.contactCta}</Button>
+        <Button href={href(locale, "contact")}>{labels.contactCta}</Button>
       </Reveal>
     </>
   );

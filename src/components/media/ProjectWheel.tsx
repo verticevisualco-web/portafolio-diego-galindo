@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { categories, type Project } from "@/data/projects";
+import { getCategories, type Project } from "@/data/projects";
+import { projectHref, type Locale } from "@/i18n/config";
 import { youtubeThumbnailChain } from "@/utils/youtube";
 import { FallbackImage } from "./FallbackImage";
 
 interface ProjectWheelProps {
   projects: Project[];
+  locale: Locale;
   viewLabel: string;
 }
 
@@ -17,8 +19,9 @@ const MIN_CARDS = 8;
  * Al pasar el cursor (o enfocar con teclado) la tarjeta se adelanta y la rueda se detiene.
  * Las tarjetas repetidas se ocultan a lectores de pantalla y al tabulador.
  */
-export function ProjectWheel({ projects, viewLabel }: ProjectWheelProps) {
+export function ProjectWheel({ projects, locale, viewLabel }: ProjectWheelProps) {
   if (projects.length === 0) return null;
+  const categories = getCategories(locale);
 
   const repeats = Math.max(1, Math.ceil(MIN_CARDS / projects.length));
   const cards = Array.from({ length: repeats }, (_, r) => projects.map((p) => ({ p, copy: r > 0 }))).flat();
@@ -32,7 +35,7 @@ export function ProjectWheel({ projects, viewLabel }: ProjectWheelProps) {
             return (
               <li key={`${p.slug}-${i}`} className="wheel-card" style={{ "--i": i } as CSSProperties} aria-hidden={copy || undefined}>
                 <Link
-                  href={`/proyectos/${p.slug}`}
+                  href={projectHref(locale, p.slug)}
                   tabIndex={copy ? -1 : undefined}
                   className="group relative block h-full overflow-hidden rounded-[1.25rem] border border-line bg-elevated"
                 >

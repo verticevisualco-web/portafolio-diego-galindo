@@ -33,6 +33,12 @@ Sitio web de portafolio personal de **Diego Fernando Galindo Noguera**, realizad
    - Opcionales: `format`, `duration`, `credits`, `poster`, `extraVideos` (más videos del mismo proyecto; se muestran junto al principal, cada uno con su facade).
 4. **Secciones condicionales:** si una lista de datos está vacía, su sección no se muestra (`metrics` → cifras; `milestones` → trayectoria; `stills`, `credits`, `extraVideos`).
 
+5. **Bilingüe (ES/EN):** el español es la base y vive en la raíz; el inglés vive bajo `/en`.
+   - Rutas: `src/i18n/config.ts` declara cada página en ambos idiomas (`/proyectos` ↔ `/en/projects`, `/sobre-mi` ↔ `/en/about`, `/contacto` ↔ `/en/contact`, `/color` ↔ `/en/color`). Usar `href(locale, key)` y `projectHref(locale, slug)`; nunca escribir rutas a mano en componentes.
+   - Textos: `getSite(locale)` (interfaz), `getProfile(locale)`, `getGear(locale)`, `getCategories(locale)` y las consultas de `projects.ts` con `locale`. Las traducciones al inglés de cada proyecto están en `projectsEn` dentro de `projects.ts`. **Todo texto nuevo debe añadirse en los dos idiomas.**
+   - Estructura: dos layouts raíz (`src/app/(es)/layout.tsx` y `src/app/(en)/en/layout.tsx`, con `<html lang>` propio) que usan `views/SiteShell`. Cada página es una vista en `src/views/` (`HomeView`, `ProjectsView`, `ProjectView`, `AboutView`, `ContactView`, `ColorView`, `NotFoundView`) y los archivos de `src/app` solo la llaman con su idioma. La 404 general es `src/app/global-not-found.tsx` (bilingüe; `experimental.globalNotFound` en `next.config.ts`).
+   - Selector ES/EN en `PillNav` (a la derecha en escritorio, dentro del menú en móvil); lleva a la misma página en el otro idioma. Cada página declara su alternativa con `alternates(locale, …)` (hreflang).
+
 ## 4. Dirección de arte y UI ("Elegante y fina")
 - **Estética:** Minimalismo cinematográfico editorial. Mucho aire negativo, líneas divisoras finas (`1px`), ausencia de sombras pesadas o gradientes llamativos.
 - **Paleta obligatoria (`src/styles/tokens.css`):**
@@ -60,6 +66,6 @@ Sitio web de portafolio personal de **Diego Fernando Galindo Noguera**, realizad
 - Tailwind v4: los tokens se exponen como utilidades en `src/app/globals.css` (`@theme inline`): `bg-bg`, `bg-elevated`, `border-line`, `text-fg`, `text-muted`, `text-accent`, `font-serif`, `font-sans`, `ease-cine`. Las clases deben ser literales (nada de `md:grid-cols-${n}`).
 - Proyectos reales: Showreel, Andes Epic 2025, Turrim Dei (2 videos), Páramo de Santurbán, NIDO · Making of, Vértice Visual (3 videos). Sus textos son borradores a confirmar por Diego (ver `// TODO`). NIDO, Páramo de Santurbán, Turrim Dei y Andes Epic (10 fotos) tienen fotos propias; Vértice Visual se queda sin galería por decisión de Diego; su póster es el rombo del logo sobre carbón (`stills/vertice-visual-promocional/marca.jpg`).
 - Contacto real: correo `diego.galindo.filmmaking@gmail.com`, teléfono/WhatsApp `+57 314 330 6173`, Instagram `@diego.vertice` (única red por ahora).
-- Página **Color** (`/color`, en el menú): encabezado editorial + el interactivo de color grading `public/color-grading/index.html` dentro de un iframe que se ajusta a la altura de su contenido (`media/AutoHeightFrame`). El interactivo es autocontenido y se regenera desde `color-grading/` (ver su README); tiene estilo propio (Inter/Oswald, azul y ámbar).
+- Página **Color** (`/color` y `/en/color`, en el menú): encabezado editorial + el interactivo de color grading `public/color-grading/index.html` (inglés: `public/color-grading/en/index.html`, generado con `color-grading/tools/traducir-en.mjs`) dentro de un iframe que se ajusta a la altura de su contenido (`media/AutoHeightFrame`). El interactivo es autocontenido y se regenera desde `color-grading/` (ver su README); tiene estilo propio (Inter/Oswald, azul y ámbar).
 - Retrato en `public/images/retrato.jpg` (`profile.portrait`), con velado superior para que la navegación se lea.
 - Pendiente de datos reales: cifras (`metrics`, ocultas), texto de disponibilidad en Contacto, lista concreta de equipo.

@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/PageHero";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
-import { profile } from "@/data/profile";
-import { site } from "@/data/site";
+import { getProfile } from "@/data/profile";
+import { getSite } from "@/data/site";
+import { alternates, type Locale } from "@/i18n/config";
 
-export const metadata: Metadata = {
-  title: site.labels.contactTitle,
-  description: site.labels.contactIntro,
-};
+export function contactMetadata(locale: Locale): Metadata {
+  const { labels } = getSite(locale);
+  return { title: labels.contactTitle, description: labels.contactIntro, alternates: alternates(locale, { key: "contact" }) };
+}
 
-export default function ContactPage() {
-  const { labels } = site;
+export function ContactView({ locale }: { locale: Locale }) {
+  const { labels } = getSite(locale);
+  const profile = getProfile(locale);
   const { contact } = profile;
 
   return (

@@ -5,29 +5,24 @@ import { FallbackImage } from "@/components/media/FallbackImage";
 import { LiteYouTubeEmbed } from "@/components/media/LiteYouTubeEmbed";
 import { MetadataRow, type MetadataItem } from "@/components/ui/MetadataRow";
 import { Reveal } from "@/components/ui/Reveal";
-import { categories, getNextProject, getPortfolioProjects, getProjectBySlug, type Project } from "@/data/projects";
-import { site } from "@/data/site";
+import { getCategories, getNextProject, getPortfolioProjects, getProjectBySlug, type Project } from "@/data/projects";
+import { getSite } from "@/data/site";
+import { alternates, href, projectHref, type Locale } from "@/i18n/config";
 import { playerWidthClass } from "@/utils/aspect";
 import { youtubeThumbnail, youtubeThumbnailChain } from "@/utils/youtube";
 
-interface PageProps {
-  params: Promise<{ slug: string }>;
-}
-
-export const dynamicParams = false;
-
-export function generateStaticParams() {
+export function projectStaticParams() {
   return getPortfolioProjects().map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const project = getProjectBySlug(slug);
+export function projectMetadata(slug: string, locale: Locale): Metadata {
+  const project = getProjectBySlug(slug, locale);
   if (!project) return {};
   const image = project.poster ?? youtubeThumbnail(project.youtubeId, "hqdefault");
   return {
     title: project.title,
     description: project.summary,
+    alternates: alternates(locale, { slug }),
     openGraph: { title: project.title, description: project.summary, images: [image] },
   };
 }
@@ -36,13 +31,13 @@ function posterSources(p: Project) {
   return p.poster ? [p.poster, ...youtubeThumbnailChain(p.youtubeId)] : youtubeThumbnailChain(p.youtubeId);
 }
 
-export default async function ProjectPage({ params }: PageProps) {
-  const { slug } = await params;
-  const project = getProjectBySlug(slug);
+export function ProjectView({ slug, locale }: { slug: string; locale: Locale }) {
+  const project = getProjectBySlug(slug, locale);
   if (!project) notFound();
 
-  const next = getNextProject(slug);
-  const { labels } = site;
+  const next = getNextProject(slug, locale);
+  const { labels } = getSite(locale);
+  const categories = getCategories(locale);
   const vertical = project.aspectRatio === "9:16";
   const verticalStills = project.stills.length > 0 && project.stills.every((s) => s.orientation === "vertical");
   // Fotos verticales: filas completas de 5 o 4 en escritorio cuando el número lo permite; si no, tres columnas.
@@ -78,7 +73,7 @@ export default async function ProjectPage({ params }: PageProps) {
 
         <div className="container-editorial reveal relative pb-12 pt-[calc(var(--nav-height)+3rem)] md:pb-16">
           <Link
-            href="/proyectos"
+            href={href(locale, "projects")}
             className="eyebrow inline-flex items-center gap-2 transition-colors duration-500 ease-cine hover:text-accent"
           >
             <span aria-hidden>←</span> {labels.backToProjects}
@@ -220,7 +215,7 @@ export default async function ProjectPage({ params }: PageProps) {
       {next && (
         <nav aria-label={labels.nextProject} className="container-editorial mt-32 md:mt-44">
           <Link
-            href={`/proyectos/${next.slug}`}
+            href={projectHref(locale, next.slug)}
             className="film-grain group relative flex min-h-[60svh] items-end overflow-hidden rounded-[1.5rem] border border-line bg-elevated"
           >
             <FallbackImage

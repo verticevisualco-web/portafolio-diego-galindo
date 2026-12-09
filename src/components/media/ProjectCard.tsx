@@ -1,22 +1,24 @@
 import Link from "next/link";
-import { categories, type Project } from "@/data/projects";
+import { getCategories, type Project } from "@/data/projects";
+import { projectHref, type Locale } from "@/i18n/config";
 import { youtubeThumbnailChain } from "@/utils/youtube";
 import { FallbackImage } from "./FallbackImage";
 
 interface ProjectCardProps {
   project: Project;
+  locale: Locale;
   index?: number;
   viewLabel: string;
   sizes?: string;
 }
 
-export function ProjectCard({ project, index, viewLabel, sizes = "(min-width: 768px) 50vw, 100vw" }: ProjectCardProps) {
+export function ProjectCard({ project, locale, index, viewLabel, sizes = "(min-width: 768px) 50vw, 100vw" }: ProjectCardProps) {
   const sources = project.poster
     ? [project.poster, ...youtubeThumbnailChain(project.youtubeId)]
     : youtubeThumbnailChain(project.youtubeId);
 
   return (
-    <Link href={`/proyectos/${project.slug}`} className="group block">
+    <Link href={projectHref(locale, project.slug)} className="group block">
       <div className="film-grain relative aspect-[4/3] overflow-hidden rounded-[1.25rem] border border-line bg-elevated">
         <FallbackImage
           sources={sources}
@@ -26,7 +28,7 @@ export function ProjectCard({ project, index, viewLabel, sizes = "(min-width: 76
         />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />
         <span className="absolute left-4 top-4 rounded-full border border-fg/20 bg-bg/60 px-3 py-1 text-[0.6875rem] uppercase tracking-[0.18em] text-fg backdrop-blur-md">
-          {categories[project.category]}
+          {getCategories(locale)[project.category]}
         </span>
         <span className="absolute bottom-4 right-4 flex items-center gap-2.5 rounded-full border border-fg/20 bg-bg/60 py-1 pl-3.5 pr-1 text-xs text-fg opacity-0 backdrop-blur-md transition-all duration-700 ease-cine group-hover:opacity-100 group-focus-visible:opacity-100">
           {viewLabel}
